@@ -54,9 +54,9 @@ jobs:
             -textui \
             -effort:max \
             -low \
-            -sarif=results.sarif \
-            -auxclasspathFromFile=dependencies.txt \
-            -sourcepath=src/main/java \
+            -sarif results.sarif \
+            -auxclasspathFromFile dependencies.txt \
+            -sourcepath src/main/java \
             build/classes/java/main
 
       # Загружаем SARIF на GitHub Security Tab
