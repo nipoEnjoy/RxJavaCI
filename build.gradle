@@ -261,10 +261,4 @@ if (project.hasProperty("releaseMode")) {
       }
     }
   }
-  mavenPublishing {
-      // or when publishing to https://central.sonatype.com/
-      publishToMavenCentral(com.vanniktech.maven.publish.SonatypeHost.CENTRAL_PORTAL)
-
-      // signAllPublications()
-  }
 }
