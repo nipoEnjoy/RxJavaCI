@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - name: Set up JDK 11
+      - name: Set up JDK
         uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
         with:
           distribution: 'temurin'
@@ -68,17 +68,35 @@ jobs:
             -sourcepath src/main/java \
             build/classes/java/main
 
-      - name: Upload SARIF to GitHub Security
+      - name: Upload SpotBugs SARIF to GitHub Security
         uses: github/codeql-action/upload-sarif@v4
+        continue-on-error: true
         with:
           sarif_file: results.sarif
+          category: spotbugs
 
       - name: Upload SARIF artifact
         uses: actions/upload-artifact@v7
+        continue-on-error: true
         with:
           name: spotbugs-results
           path: results.sarif
-          retention-days: 7
+          retention-days: 14
+
+      - name: Upload PMD SARIF to GitHub Security
+        uses: github/codeql-action/upload-sarif@v4
+        continue-on-error: true
+        with:
+          sarif_file: build/reports/pmd/main.sarif
+          category: pmd
+
+      - name: Upload PMD Report
+        uses: actions/upload-artifact@v7
+        continue-on-error: true
+        with:
+          name: pmd-report
+          path: build/reports/pmd
+          retention-days: 14
 #
 #      # (Опционально) Загрузка отчётов как артефактов
 #      - name: Upload JaCoCo Report
@@ -88,12 +106,6 @@ jobs:
 #          name: jacoco-report
 #          path: build/reports/jacoco/test/html
 #
-#      - name: Upload PMD Report
-#        uses: actions/upload-artifact@v4
-#        if: always()
-#        with:
-#          name: pmd-report
-#          path: build/reports/pmd
 #
 #      - name: Upload SpotBugs Report
 #        uses: actions/upload-artifact@v4

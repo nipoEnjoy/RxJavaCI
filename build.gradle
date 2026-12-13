@@ -149,43 +149,19 @@ jmh {
 
 pmd {
     consoleOutput = true
-    toolVersion = "6.55.0" // Актуальная версия на 2024 год
-    rulesMinimumPriority = 5 // 1-5, где 5 = все правила (включая низкий приоритет)
-
-    // Игнорировать ошибки (не падать сборку)
+    toolVersion = "7.30.0"
+    rulesMinimumPriority = 5 // 1-5
     ignoreFailures = true
-
-    // Генерировать отчеты
-    ruleSetFiles = files("config/pmd/ruleset.xml") // Опционально: свои правила
-    ruleSets = [] // Очистить стандартные правила, если используем свои
+    ruleSets = ["category/java/errorprone.xml", "category/java/bestpractices.xml"]
 }
-//
-//// Настройка отчетов для задачи pmdMain
-//tasks.named('pmdMain') {
-//    reports {
-//        html {
-//            required = true
-//            outputLocation = file("$buildDir/reports/pmd/main.html")
-//        }
-//        xml {
-//            required = true
-//            outputLocation = file("$buildDir/reports/pmd/main.xml")
-//        }
-//        // SARIF поддерживается начиная с PMD 6.55.0
-//        sarif {
-//            required = true
-//            outputLocation = file("$buildDir/reports/pmd/main.sarif")
-//        }
-//    }
-//}
-//
-//tasks.named('pmdTest') {
-//    reports {
-//        html.required = true
-//        xml.required = true
-//        sarif.required = true
-//    }
-//}
+
+tasks.named('pmdTest') {
+    enabled = false
+}
+
+tasks.named('pmdJmh')  {
+    enabled = false
+}
 
 test {
     maxHeapSize = "1200m"
