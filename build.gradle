@@ -1,5 +1,6 @@
 plugins {
     id("java-library")
+    id("pmd")
     id("checkstyle")
     id("eclipse")
     id("jacoco")
@@ -145,6 +146,46 @@ jmh {
         logger.info("JMH: {}", includes)
     }
 }
+
+pmd {
+    consoleOutput = true
+    toolVersion = "6.55.0" // Актуальная версия на 2024 год
+    rulesMinimumPriority = 5 // 1-5, где 5 = все правила (включая низкий приоритет)
+
+    // Игнорировать ошибки (не падать сборку)
+    ignoreFailures = true
+
+    // Генерировать отчеты
+    ruleSetFiles = files("config/pmd/ruleset.xml") // Опционально: свои правила
+    ruleSets = [] // Очистить стандартные правила, если используем свои
+}
+//
+//// Настройка отчетов для задачи pmdMain
+//tasks.named('pmdMain') {
+//    reports {
+//        html {
+//            required = true
+//            outputLocation = file("$buildDir/reports/pmd/main.html")
+//        }
+//        xml {
+//            required = true
+//            outputLocation = file("$buildDir/reports/pmd/main.xml")
+//        }
+//        // SARIF поддерживается начиная с PMD 6.55.0
+//        sarif {
+//            required = true
+//            outputLocation = file("$buildDir/reports/pmd/main.sarif")
+//        }
+//    }
+//}
+//
+//tasks.named('pmdTest') {
+//    reports {
+//        html.required = true
+//        xml.required = true
+//        sarif.required = true
+//    }
+//}
 
 test {
     maxHeapSize = "1200m"

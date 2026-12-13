@@ -31,8 +31,12 @@ jobs:
           restore-keys: ${{ runner.os }}-gradle-${{ secrets.CACHE_VERSION }}
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
-      - name: Build RxJava
-        run: ./gradlew build --stacktrace
+#      - name: Build RxJava
+#        run: ./gradlew build --stacktrace
+      - name: Compile main classes
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.caching=true -Dorg.gradle.configuration-cache=true"
+        run: ./gradlew compileJava --stacktrace
 
       # Экспортируем classpath зависимостей в файл через Gradle
       - name: Export dependencies classpath
@@ -46,6 +50,12 @@ jobs:
           wget -q https://github.com/spotbugs/spotbugs/releases/download/4.10.5/spotbugs-4.10.5.tgz
           tar -xzf spotbugs-4.10.5.tgz
           chmod +x spotbugs-4.10.5/bin/spotbugs
+
+      - name: Cache SpotBugs
+        uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306
+        with:
+          path: spotbugs-4.10.5
+          key: spotbugs-4.10.5
 
       # Запускаем SpotBugs вручную
       - name: Run SpotBugs
