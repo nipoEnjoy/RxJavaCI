@@ -1,0 +1,72 @@
+name: spotbugs.yml
+
+on:
+  push:
+    branches: [ "3.x" ]
+  pull_request:
+    branches: [ "3.x" ]
+
+#permissions:
+#  contents: read
+
+jobs:
+  spotbugs-analyze:
+    name: Analyze
+
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Set up JDK 11
+        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          distribution: 'temurin'
+          java-version: |
+            8
+            11
+      - name: Cache Gradle packages
+        uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
+        with:
+          path: ~/.gradle/caches
+          key: ${{ runner.os }}-gradle-${{ secrets.CACHE_VERSION }}-${{ hashFiles('**/*.gradle') }}
+          restore-keys: ${{ runner.os }}-gradle-${{ secrets.CACHE_VERSION }}
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+      - name: Build RxJava
+        run: ./gradlew build --stacktrace
+
+      # Run SpotBugs and upload the SARIF file
+      - name: Run SpotBugs action
+        if: always()
+        uses: abirismyname/spotbugs-github-action@v2
+        with:
+          target: ./build/classes/java/main
+          dependenciesPath: ~/.gradle/caches
+          basePath: src/main/java
+
+      # 5. Загрузка результатов в GitHub Security Tab
+      - name: Upload analysis results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ${{ github.workspace }}/results.sarif
+#
+#      # (Опционально) Загрузка отчётов как артефактов
+#      - name: Upload JaCoCo Report
+#        uses: actions/upload-artifact@v4
+#        if: always() # Загружать, даже если сборка упала
+#        with:
+#          name: jacoco-report
+#          path: build/reports/jacoco/test/html
+#
+#      - name: Upload PMD Report
+#        uses: actions/upload-artifact@v4
+#        if: always()
+#        with:
+#          name: pmd-report
+#          path: build/reports/pmd
+#
+#      - name: Upload SpotBugs Report
+#        uses: actions/upload-artifact@v4
+#        if: always()
+#        with:
+#          name: spotbugs-report
+#          path: build/reports/spotbugs
