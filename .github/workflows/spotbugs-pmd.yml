@@ -1,4 +1,4 @@
-name: spotbugs.yml
+name: spotbugs-pmd.yml
 
 on:
   push:
@@ -69,6 +69,7 @@ jobs:
             build/classes/java/main
 
       - name: Upload SpotBugs SARIF to GitHub Security
+        if: always()
         uses: github/codeql-action/upload-sarif@v4
         continue-on-error: true
         with:
@@ -76,6 +77,7 @@ jobs:
           category: spotbugs
 
       - name: Upload SARIF artifact
+        if: always()
         uses: actions/upload-artifact@v7
         continue-on-error: true
         with:
@@ -83,33 +85,11 @@ jobs:
           path: results.sarif
           retention-days: 14
 
-      - name: Upload PMD SARIF to GitHub Security
-        uses: github/codeql-action/upload-sarif@v4
-        continue-on-error: true
-        with:
-          sarif_file: build/reports/pmd/main.sarif
-          category: pmd
-
-      - name: Upload PMD Report
+      - name: Upload PMD
+        if: always()
         uses: actions/upload-artifact@v7
         continue-on-error: true
         with:
           name: pmd-report
           path: build/reports/pmd
           retention-days: 14
-#
-#      # (Опционально) Загрузка отчётов как артефактов
-#      - name: Upload JaCoCo Report
-#        uses: actions/upload-artifact@v4
-#        if: always() # Загружать, даже если сборка упала
-#        with:
-#          name: jacoco-report
-#          path: build/reports/jacoco/test/html
-#
-#
-#      - name: Upload SpotBugs Report
-#        uses: actions/upload-artifact@v4
-#        if: always()
-#        with:
-#          name: spotbugs-report
-#          path: build/reports/spotbugs
