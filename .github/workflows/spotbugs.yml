@@ -6,8 +6,9 @@ on:
   pull_request:
     branches: [ "3.x" ]
 
-#permissions:
-#  contents: read
+permissions:
+  contents: read
+  security-events: write # upload-sarif
 
 jobs:
   spotbugs-analyze:
@@ -35,49 +36,43 @@ jobs:
         env:
           GRADLE_OPTS: "-Dorg.gradle.caching=true"
         run: ./gradlew build -x test -x testNG --stacktrace
-#      - name: Compile main classes
-#        env:
-#          GRADLE_OPTS: "-Dorg.gradle.caching=true -Dorg.gradle.configuration-cache=true"
-#        run: ./gradlew compileJava --stacktrace
 
-      # Экспортируем classpath зависимостей в файл через Gradle
       - name: Export dependencies classpath
         run: |
           ./gradlew -q printRuntimeClasspath > dependencies.txt
           cat dependencies.txt
 
-      # Скачиваем и устанавливаем SpotBugs
+      - name: Cache SpotBugs
+        id: spotbugs-cache
+        uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306
+        with:
+          path: spotbugs-4.10.5
+          key: ${{ runner.os }}-spotbugs-4.10.5
+
       - name: Install SpotBugs
+        if: steps.spotbugs-cache.outputs.cache-hit != 'true'
         run: |
           wget -q https://github.com/spotbugs/spotbugs/releases/download/4.10.5/spotbugs-4.10.5.tgz
           tar -xzf spotbugs-4.10.5.tgz
           chmod +x spotbugs-4.10.5/bin/spotbugs
 
-      - name: Cache SpotBugs
-        uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306
-        with:
-          path: spotbugs-4.10.5
-          key: spotbugs-4.10.5
-
-      # Запускаем SpotBugs вручную
       - name: Run SpotBugs
         run: |
+          AUX_CP=$(paste -sd: dependencies.txt)
           ./spotbugs-4.10.5/bin/spotbugs \
             -textui \
             -effort:max \
             -low \
-            -sarif results.sarif \
-            -auxclasspathFromFile dependencies.txt \
+            -sarif=results.sarif \
+            -auxclasspath "$AUX_CP" \
             -sourcepath src/main/java \
             build/classes/java/main
 
-      # Загружаем SARIF на GitHub Security Tab
       - name: Upload SARIF to GitHub Security
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: results.sarif
 
-      # Также сохраняем SARIF как артефакт для локального просмотра
       - name: Upload SARIF artifact
         uses: actions/upload-artifact@v7
         with:
