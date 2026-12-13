@@ -31,12 +31,14 @@ jobs:
           restore-keys: ${{ runner.os }}-gradle-${{ secrets.CACHE_VERSION }}
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
-#      - name: Build RxJava
-#        run: ./gradlew build --stacktrace
-      - name: Compile main classes
+      - name: Build RxJava
         env:
-          GRADLE_OPTS: "-Dorg.gradle.caching=true -Dorg.gradle.configuration-cache=true"
-        run: ./gradlew compileJava --stacktrace
+          GRADLE_OPTS: "-Dorg.gradle.caching=true"
+        run: ./gradlew build --stacktrace
+#      - name: Compile main classes
+#        env:
+#          GRADLE_OPTS: "-Dorg.gradle.caching=true -Dorg.gradle.configuration-cache=true"
+#        run: ./gradlew compileJava --stacktrace
 
       # Экспортируем classpath зависимостей в файл через Gradle
       - name: Export dependencies classpath
