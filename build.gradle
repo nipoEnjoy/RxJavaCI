@@ -152,7 +152,8 @@ pmd {
     toolVersion = "7.30.0"
     rulesMinimumPriority = 5 // 1-5
     ignoreFailures = true
-    ruleSets = ["category/java/errorprone.xml", "category/java/bestpractices.xml"]
+    ruleSets = []
+    ruleSetFiles = files("config/pmd/ruleset.xml")
 }
 
 tasks.named('pmdTest') {
