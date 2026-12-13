@@ -176,6 +176,16 @@ tasks.withType(Test) {
     }
 }
 
+tasks.register('printRuntimeClasspath') {
+    doLast {
+        configurations.runtimeClasspath.each {
+            if (it.exists() && it.name.endsWith('.jar')) {
+                println it.absolutePath
+            }
+        }
+    }
+}
+
 jacocoTestReport {
     dependsOn test
     dependsOn testNG

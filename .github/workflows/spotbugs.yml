@@ -34,20 +34,44 @@ jobs:
       - name: Build RxJava
         run: ./gradlew build --stacktrace
 
-      # Run SpotBugs and upload the SARIF file
-      - name: Run SpotBugs action
-        if: always()
-        uses: abirismyname/spotbugs-github-action@v2
-        with:
-          target: ./build/classes/java/main
-          dependenciesPath: ~/.gradle/caches
-          basePath: src/main/java
+      # Экспортируем classpath зависимостей в файл через Gradle
+      - name: Export dependencies classpath
+        run: |
+          ./gradlew -q printRuntimeClasspath > dependencies.txt
+          cat dependencies.txt
 
-      # 5. Загрузка результатов в GitHub Security Tab
-      - name: Upload analysis results to GitHub Security tab
+      # Скачиваем и устанавливаем SpotBugs
+      - name: Install SpotBugs
+        run: |
+          wget -q https://github.com/spotbugs/spotbugs/releases/download/4.10.5/spotbugs-4.10.5.tgz
+          tar -xzf spotbugs-4.10.5.tgz
+          chmod +x spotbugs-4.10.5/bin/spotbugs
+
+      # Запускаем SpotBugs вручную
+      - name: Run SpotBugs
+        run: |
+          ./spotbugs-4.10.5/bin/spotbugs \
+            -textui \
+            -effort:max \
+            -low \
+            -sarif=results.sarif \
+            -auxclasspathFromFile=dependencies.txt \
+            -sourcepath=src/main/java \
+            build/classes/java/main
+
+      # Загружаем SARIF на GitHub Security Tab
+      - name: Upload SARIF to GitHub Security
         uses: github/codeql-action/upload-sarif@v3
         with:
-          sarif_file: ${{ github.workspace }}/results.sarif
+          sarif_file: results.sarif
+
+      # Также сохраняем SARIF как артефакт для локального просмотра
+      - name: Upload SARIF artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: spotbugs-results
+          path: results.sarif
+          retention-days: 7
 #
 #      # (Опционально) Загрузка отчётов как артефактов
 #      - name: Upload JaCoCo Report
